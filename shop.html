@@ -75,6 +75,12 @@
     <section class="cat-section" id="sec-lawnmowers">
       <h2 class="cat-heading">Lawnmowers</h2>
       <div class="tile-grid">
+        <div class="tile" data-sku="5E-LMX40P" data-title="Gardencare LMX40P 40cm (16&quot;) Push Lawnmower" data-price="£238.24" data-desc="Gardencare LMX40P 40cm (16&quot;) hand-propelled petrol push lawnmower (Part No: 5E-LMX40P). Live supplier stock and pricing synced automatically." data-img="https://cyriljohnstontrade.co.uk" onclick="openModal(this)">
+          <img src="https://cyriljohnstontrade.co.uk" alt="Gardencare LMX40P 40cm Push Lawnmower" loading="lazy">
+          <div class="tile-title">Gardencare LMX40P 40cm (16") Push Lawnmower</div>
+          <div class="tile-price">£238.24</div>
+          <div class="tile-stock" style="font-size:0.8rem;font-weight:700;margin-top:4px;color:#6b7280;">Checking stock...</div>
+        </div>
         <div class="tile" data-title="Mountfield Elite 46cm Petrol Lawnmower Honda Engine" data-price="£475" data-desc="Self-propelled petrol-driven mower with Honda GCVx145 Autochoke engine, 46cm cutting width, steel chassis, 6 cutting heights, 60L collection bag, and mulching plug included." data-img="images/SP46Elite.jpg" onclick="openModal(this)"><img src="images/SP46Elite.jpg" alt="Mountfield Elite 46cm Petrol Lawnmower Honda Engine" loading="lazy"><div class="tile-title">Mountfield Elite 46cm Petrol Lawnmower Honda Engine</div><div class="tile-price">£475</div></div>
         <div class="tile" data-title="Mountfield 41cm Petrol Lawnmower" data-price="£275" data-desc="Hand-propelled petrol mower with Mountfield ST120 Auto choke engine, 41cm cutting width, steel chassis, 6 cutting heights, 60L bag, mulching plug, and fold-down handles." data-img="images/HP42 MF.jpg" onclick="openModal(this)"><img src="images/HP42 MF.jpg" alt="Mountfield 41cm Petrol Lawnmower" loading="lazy"><div class="tile-title">Mountfield 41cm Petrol Lawnmower</div><div class="tile-price">£275</div></div>
         <div class="tile" data-title="30cm, 34cm, 38cm Mountfield Battery Lawnmower" data-price="£195" data-desc="Electress 30 Li cordless lawnmower with STIGA E-Power 20V 4Ah battery and charger included, 30cm cutting width, 3 cutting heights, and 30L collector." data-img="images/mountfield-battery.jpg" onclick="openModal(this)"><img src="images/mountfield-battery.jpg" alt="30cm, 34cm, 38cm Mountfield Battery Lawnmower" loading="lazy"><div class="tile-title">30cm, 34cm, 38cm Mountfield Battery Lawnmower</div><div class="tile-price">£195</div></div>
@@ -176,24 +182,82 @@
       <img id="mImg" src="" alt="">
       <div class="modal-title" id="mTitle"></div>
       <div class="modal-price" id="mPrice"></div>
+      <div id="mStock" style="font-weight:700;font-size:0.9rem;margin-bottom:10px;"></div>
       <div class="modal-desc" id="mDesc"></div>
+      <button id="mBuyBtn" onclick="buyNow()" style="display:none;width:100%;background:#16a34a;color:#ffffff;border:none;padding:12px 18px;border-radius:8px;font-size:1.05rem;font-weight:800;cursor:pointer;margin-bottom:10px;">Buy Now &mdash; Secure Card / Apple Pay</button>
       <div class="modal-call">Interested? Call 07934 716954 to enquire</div>
     </div>
   </div>
 
   <script>
+    var activeSku = null;
+
     function openModal(el) {
+      activeSku = el.getAttribute('data-sku');
       document.getElementById('mImg').src = el.getAttribute('data-img');
       document.getElementById('mTitle').textContent = el.getAttribute('data-title');
       document.getElementById('mPrice').textContent = el.getAttribute('data-price');
       document.getElementById('mDesc').textContent = el.getAttribute('data-desc');
+
+      var stockEl = document.getElementById('mStock');
+      var buyBtn = document.getElementById('mBuyBtn');
+      var inStock = el.getAttribute('data-instock');
+
+      if (activeSku) {
+        if (inStock === 'true') {
+          stockEl.textContent = 'In Stock — Ready for Order';
+          stockEl.style.color = '#16a34a';
+          buyBtn.style.display = 'block';
+          buyBtn.disabled = false;
+          buyBtn.textContent = 'Buy Now — Secure Card / Apple Pay';
+        } else {
+          stockEl.textContent = 'Currently Out of Stock at Supplier';
+          stockEl.style.color = '#c8102e';
+          buyBtn.style.display = 'none';
+        }
+      } else {
+        stockEl.textContent = '';
+        buyBtn.style.display = 'none';
+      }
+
       document.getElementById('itemModal').classList.add('open');
     }
+
     function closeModal() {
       document.getElementById('itemModal').classList.remove('open');
     }
+
+    async function buyNow() {
+      if (!activeSku) return;
+      var buyBtn = document.getElementById('mBuyBtn');
+      buyBtn.disabled = true;
+      buyBtn.textContent = 'Opening Stripe Checkout...';
+      try {
+        var res = await fetch('/api/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sku: activeSku })
+        });
+        var data = await res.json();
+        if (data.url) {
+          window.location.href = data.url;
+        } else {
+          alert(data.error || 'Unable to start checkout. Please call 07934 716954.');
+          buyBtn.disabled = false;
+          buyBtn.textContent = 'Buy Now — Secure Card / Apple Pay';
+        }
+      } catch (e) {
+        alert('Checkout error. Please call 07934 716954.');
+        buyBtn.disabled = false;
+        buyBtn.textContent = 'Buy Now — Secure Card / Apple Pay';
+      }
+    }
+
     (function() {
       var params = new URLSearchParams(window.location.search);
+      if (params.get('paid') === 'true') {
+        alert('Thank you! Your order payment has been received. We will contact you shortly regarding delivery/collection.');
+      }
       var cat = (params.get('cat') || 'lawnmowers').toLowerCase();
       var sections = document.querySelectorAll('.cat-section');
       var matched = false;
@@ -208,6 +272,24 @@
       if (!matched && sections.length) sections.style.display = 'block';
       document.querySelectorAll('.cat-pill').forEach(function(pill) {
         if (pill.getAttribute('data-cat') === cat) pill.classList.add('active');
+      });
+
+      document.querySelectorAll('.tile[data-sku]').forEach(async function(tile) {
+        var sku = tile.getAttribute('data-sku');
+        try {
+          var res = await fetch('/api/product/' + encodeURIComponent(sku));
+          if (!res.ok) return;
+          var item = await res.json();
+          var priceStr = '£' + Number(item.retailPriceGbp).toFixed(2);
+          tile.setAttribute('data-price', priceStr);
+          tile.setAttribute('data-instock', String(item.inStock));
+          tile.querySelector('.tile-price').textContent = priceStr;
+          var badge = tile.querySelector('.tile-stock');
+          if (badge) {
+            badge.textContent = item.inStock ? 'In Stock' : 'Out of Stock';
+            badge.style.color = item.inStock ? '#16a34a' : '#c8102e';
+          }
+        } catch (e) {}
       });
     })();
   </script>
