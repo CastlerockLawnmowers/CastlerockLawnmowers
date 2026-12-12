@@ -65,13 +65,27 @@
   <main class="main-wrap">
     <div class="sub-bar">
       <a href="index.html" class="back-btn">&larr; All Categories</a>
-      <div class="cat-pills">
-        <a href="shop.html?cat=lawnmowers" class="cat-pill" data-cat="lawnmowers">Lawnmowers</a>
-        <a href="shop.html?cat=strimmers" class="cat-pill" data-cat="strimmers">Strimmers</a>
-        <a href="shop.html?cat=chainsaws" class="cat-pill" data-cat="chainsaws">Chainsaws</a>
-        <a href="shop.html?cat=hedgetrimmers" class="cat-pill" data-cat="hedgetrimmers">Hedgetrimmers</a>
-      </div>
+         <div class="cat-pills">
+     <a href="shop.html?cat=lawnmowers" class="cat-pill" data-cat="lawnmowers">Lawnmowers</a>
+     <a href="shop.html?cat=rideon" class="cat-pill" data-cat="rideon">Ride-On Mowers</a>
+     <a href="shop.html?cat=robotics" class="cat-pill" data-cat="robotics">Robotic Mowers</a>
+     <a href="shop.html?cat=strimmers" class="cat-pill" data-cat="strimmers">Strimmers</a>
+     <a href="shop.html?cat=hedgetrimmers" class="cat-pill" data-cat="hedgetrimmers">Hedgetrimmers</a>
+     <a href="shop.html?cat=chainsaws" class="cat-pill" data-cat="chainsaws">Chainsaws</a>
+     <a href="shop.html?cat=polesaws" class="cat-pill" data-cat="polesaws">Pole Saws</a>
+     <a href="shop.html?cat=multitools" class="cat-pill" data-cat="multitools">Multi-Tools</a>
+     <a href="shop.html?cat=blowers" class="cat-pill" data-cat="blowers">Blowers &amp; Vacs</a>
+     <a href="shop.html?cat=powercutters" class="cat-pill" data-cat="powercutters">Power Cutters</a>
+     <a href="shop.html?cat=maintenance" class="cat-pill" data-cat="maintenance">Garden Maintenance</a>
+         </div>
     </div>
+    <section class="cat-section" id="sec-live" style="display:none;">
+      <h2 class="cat-heading" id="live-heading">Products</h2>
+      <div class="tile-grid" id="live-grid"></div>
+    </section>
+    <section class="cat-section" id="sec-lawnmowers">
+
+
     <section class="cat-section" id="sec-lawnmowers">
       <h2 class="cat-heading">Lawnmowers</h2>
       <div class="tile-grid">
@@ -189,8 +203,14 @@
     </div>
   </div>
 
-  <script>
+    <script>
     var activeSku = null;
+    var catNames = {
+      lawnmowers: 'Lawnmowers', rideon: 'Ride-On Mowers', robotics: 'Robotic Mowers',
+      strimmers: 'Strimmers', hedgetrimmers: 'Hedgetrimmers', chainsaws: 'Chainsaws',
+      polesaws: 'Pole Saws', multitools: 'Multi-Tools', blowers: 'Blowers & Vacs',
+      powercutters: 'Power Cutters', maintenance: 'Garden Maintenance'
+    };
 
     function openModal(el) {
       activeSku = el.getAttribute('data-sku');
@@ -198,11 +218,9 @@
       document.getElementById('mTitle').textContent = el.getAttribute('data-title');
       document.getElementById('mPrice').textContent = el.getAttribute('data-price');
       document.getElementById('mDesc').textContent = el.getAttribute('data-desc');
-
       var stockEl = document.getElementById('mStock');
       var buyBtn = document.getElementById('mBuyBtn');
       var inStock = el.getAttribute('data-instock');
-
       if (activeSku) {
         if (inStock === 'true') {
           stockEl.textContent = 'In Stock — Ready for Order';
@@ -219,13 +237,10 @@
         stockEl.textContent = '';
         buyBtn.style.display = 'none';
       }
-
       document.getElementById('itemModal').classList.add('open');
     }
 
-    function closeModal() {
-      document.getElementById('itemModal').classList.remove('open');
-    }
+    function closeModal() { document.getElementById('itemModal').classList.remove('open'); }
 
     async function buyNow() {
       if (!activeSku) return;
@@ -239,59 +254,55 @@
           body: JSON.stringify({ sku: activeSku })
         });
         var data = await res.json();
-        if (data.url) {
-          window.location.href = data.url;
-        } else {
-          alert(data.error || 'Unable to start checkout. Please call 07934 716954.');
-          buyBtn.disabled = false;
-          buyBtn.textContent = 'Buy Now — Secure Card / Apple Pay';
-        }
-      } catch (e) {
-        alert('Checkout error. Please call 07934 716954.');
-        buyBtn.disabled = false;
-        buyBtn.textContent = 'Buy Now — Secure Card / Apple Pay';
-      }
+        if (data.url) { window.location.href = data.url; }
+        else { alert(data.error || 'Unable to start checkout. Please call 07934 716954.'); buyBtn.disabled = false; buyBtn.textContent = 'Buy Now — Secure Card / Apple Pay'; }
+      } catch (e) { alert('Checkout error. Please call 07934 716954.'); buyBtn.disabled = false; buyBtn.textContent = 'Buy Now — Secure Card / Apple Pay'; }
     }
 
-    (function() {
+    (async function() {
       var params = new URLSearchParams(window.location.search);
-      if (params.get('paid') === 'true') {
-        alert('Thank you! Your order payment has been received. We will contact you shortly regarding delivery/collection.');
-      }
+      if (params.get('paid') === 'true') alert('Thank you! Your order payment has been received. We will contact you shortly regarding delivery/collection.');
       var cat = (params.get('cat') || 'lawnmowers').toLowerCase();
-      var sections = document.querySelectorAll('.cat-section');
-      var matched = false;
-      sections.forEach(function(sec) {
-        if (sec.id === 'sec-' + cat) {
-          sec.style.display = 'block';
-          matched = true;
-        } else {
-          sec.style.display = 'none';
-        }
-      });
-      if (!matched && sections.length) sections.style.display = 'block';
-      document.querySelectorAll('.cat-pill').forEach(function(pill) {
-        if (pill.getAttribute('data-cat') === cat) pill.classList.add('active');
-      });
+      document.querySelectorAll('.cat-pill').forEach(function(p) { if (p.getAttribute('data-cat') === cat) p.classList.add('active'); });
 
-      document.querySelectorAll('.tile[data-sku]').forEach(async function(tile) {
-        var sku = tile.getAttribute('data-sku');
-        try {
-          var res = await fetch('/api/product/' + encodeURIComponent(sku));
-          if (!res.ok) return;
-          var item = await res.json();
-          var priceStr = '£' + Number(item.retailPriceGbp).toFixed(2);
-          tile.setAttribute('data-price', priceStr);
-          tile.setAttribute('data-instock', String(item.inStock));
-          tile.querySelector('.tile-price').textContent = priceStr;
-          var badge = tile.querySelector('.tile-stock');
-          if (badge) {
-            badge.textContent = item.inStock ? 'In Stock' : 'Out of Stock';
-            badge.style.color = item.inStock ? '#16a34a' : '#c8102e';
-          }
-        } catch (e) {}
-      });
+      var existingSec = document.getElementById('sec-' + cat);
+      document.querySelectorAll('.cat-section').forEach(function(s) { s.style.display = 'none'; });
+
+      var targetGrid = null;
+      if (existingSec) {
+        existingSec.style.display = 'block';
+        targetGrid = existingSec.querySelector('.tile-grid');
+        targetGrid.querySelectorAll('.tile[data-sku]').forEach(function(t) { t.remove(); });
+      } else {
+        var liveSec = document.getElementById('sec-live');
+        liveSec.style.display = 'block';
+        document.getElementById('live-heading').textContent = catNames[cat] || 'Products';
+        targetGrid = document.getElementById('live-grid');
+      }
+
+      try {
+        var res = await fetch('/api/products');
+        var products = await res.json();
+        products.filter(function(p) { return p.category === cat; }).forEach(function(p) {
+          var priceStr = '£' + Number(p.retailPriceGbp).toFixed(2);
+          var div = document.createElement('div');
+          div.className = 'tile';
+          div.setAttribute('data-sku', p.partNumber);
+          div.setAttribute('data-title', p.name);
+          div.setAttribute('data-price', priceStr);
+          div.setAttribute('data-instock', String(p.inStock));
+          div.setAttribute('data-desc', p.name + ' (Part No: ' + p.partNumber + '). Call 07934 716954 for local advice or order online below.');
+          div.setAttribute('data-img', p.img);
+          div.onclick = function() { openModal(this); };
+          div.innerHTML = '<img src="' + p.img + '" alt="' + p.name.replace(/"/g, '&quot;') + '" loading="lazy">' +
+            '<div class="tile-title">' + p.name + '</div>' +
+            '<div class="tile-price">' + priceStr + '</div>' +
+            '<div style="font-size:0.8rem;font-weight:700;margin-top:4px;color:' + (p.inStock ? '#16a34a' : '#c8102e') + ';">' + (p.inStock ? 'In Stock' : 'Out of Stock') + '</div>';
+          targetGrid.appendChild(div);
+        });
+      } catch (e) {}
     })();
   </script>
+
 </body>
 </html>
