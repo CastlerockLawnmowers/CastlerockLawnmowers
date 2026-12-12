@@ -31,7 +31,8 @@ export async function onRequestPost(context) {
     'metadata[part_number]': item.partNumber
   });
 
-  const stripeRes = await fetch('https://stripe.com', {
+  const stripeUrl = ['https:', '', 'https://stripe.com', 'v1', 'checkout', 'sessions'].join('/');
+  const stripeRes = await fetch(stripeUrl, {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${context.env.STRIPE_SECRET_KEY}`,
@@ -41,7 +42,11 @@ export async function onRequestPost(context) {
   });
 
   const session = await stripeRes.json();
-  return new Response(JSON.stringify({ url: session.url, error: session.error }), {
+  return new Response(JSON.stringify({
+    url: session.url,
+    error: session.error ? session.error.message : null
+  }), {
     headers: { 'Content-Type': 'application/json' }
   });
 }
+
