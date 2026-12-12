@@ -203,7 +203,7 @@
     </div>
   </div>
 
-        <script>
+          <script>
     var activeSku = null;
     var catNames = {
       lawnmowers: 'Lawnmowers', rideon: 'Ride-On Mowers', robotics: 'Robotic Mowers',
@@ -265,24 +265,25 @@
       var cat = (params.get('cat') || 'lawnmowers').toLowerCase();
       document.querySelectorAll('.cat-pill').forEach(function(p) { if (p.getAttribute('data-cat') === cat) p.classList.add('active'); });
 
-      var existingSec = document.getElementById('sec-' + cat);
       document.querySelectorAll('.cat-section').forEach(function(s) { s.style.display = 'none'; });
 
-      var targetGrid = null;
+      var existingSec = document.getElementById('sec-' + cat);
       if (existingSec) {
         existingSec.style.display = 'block';
-        targetGrid = existingSec.querySelector('.tile-grid');
-        targetGrid.querySelectorAll('.tile[data-sku]').forEach(function(t) { t.remove(); });
-      } else {
-        var liveSec = document.getElementById('sec-live');
+        existingSec.querySelectorAll('.tile[data-sku]').forEach(function(t) { t.remove(); });
+      }
+
+      var liveSec = document.getElementById('sec-live');
+      var targetGrid = document.getElementById('live-grid');
+      if (liveSec && targetGrid) {
         liveSec.style.display = 'block';
-        document.getElementById('live-heading').textContent = catNames[cat] || 'Products';
-        targetGrid = document.getElementById('live-grid');
+        var h = document.getElementById('live-heading');
+        if (h) h.textContent = existingSec ? ('More ' + (catNames[cat] || 'Products') + ' (Live Stock)') : (catNames[cat] || 'Products');
       }
 
       try {
         var res = await fetch('/api/products');
-        if (!res.ok) return;
+        if (!res.ok || !targetGrid) return;
         var products = await res.json();
         var catItems = products.filter(function(p) { return p.category === cat; });
         var frag = document.createDocumentFragment();
@@ -341,6 +342,7 @@
       } catch (e) {}
     })();
   </script>
+
 
 
 
