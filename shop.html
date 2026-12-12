@@ -247,17 +247,34 @@
       var buyBtn = document.getElementById('mBuyBtn');
       buyBtn.disabled = true;
       buyBtn.textContent = 'Opening Stripe Checkout...';
-      try {
-        var res = await fetch('/api/checkout', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sku: activeSku })
+            try {
+        var controller = new AbortController();
+        var timer = setTimeout(function() { controller.abort(); }, 5000);
+        var res = await fetch('/api/products', { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) return;
+        var products = await res.json();
+        var frag = document.createDocumentFragment();
+        products.filter(function(p) { return p.category === cat; }).forEach(function(p) {
+          var priceStr = '£' + Number(p.retailPriceGbp).toFixed(2);
+          var div = document.createElement('div');
+          div.className = 'tile';
+          div.setAttribute('data-sku', p.partNumber);
+          div.setAttribute('data-title', p.name);
+          div.setAttribute('data-price', priceStr);
+          div.setAttribute('data-instock', String(p.inStock));
+          div.setAttribute('data-desc', p.name + ' (Part No: ' + p.partNumber + '). Call 07934 716954 for local advice or order online below.');
+          div.setAttribute('data-img', p.img);
+          div.onclick = function() { openModal(this); };
+          div.innerHTML = '<img src="' + p.img + '" alt="' + p.name.replace(/"/g, '&quot;') + '" loading="lazy" decoding="async" onerror="this.src=\'CLR Logo.jpg\'">' +
+            '<div class="tile-title">' + p.name + '</div>' +
+            '<div class="tile-price">' + priceStr + '</div>' +
+            '<div style="font-size:0.8rem;font-weight:700;margin-top:4px;color:' + (p.inStock ? '#16a34a' : '#c8102e') + ';">' + (p.inStock ? 'In Stock' : 'Out of Stock') + '</div>';
+          frag.appendChild(div);
         });
-        var data = await res.json();
-        if (data.url) { window.location.href = data.url; }
-        else { alert(data.error || 'Unable to start checkout. Please call 07934 716954.'); buyBtn.disabled = false; buyBtn.textContent = 'Buy Now — Secure Card / Apple Pay'; }
-      } catch (e) { alert('Checkout error. Please call 07934 716954.'); buyBtn.disabled = false; buyBtn.textContent = 'Buy Now — Secure Card / Apple Pay'; }
-    }
+        targetGrid.appendChild(frag);
+      } catch (e) {}
+
 
     (async function() {
       var params = new URLSearchParams(window.location.search);
