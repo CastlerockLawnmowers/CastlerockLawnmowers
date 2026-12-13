@@ -302,8 +302,13 @@
         var frag = document.createDocumentFragment();
         var imgQueue = [];
 
-        catItems.forEach(function(p) {
+                catItems.forEach(function(p) {
           var priceStr = '£' + Number(p.retailPriceGbp).toFixed(2);
+          var skuClean = (p.partNumber || '').trim();
+          var imgUrl = (skuClean === '5E-AC22126' || skuClean === '5E-AC22101')
+            ? ('images/' + skuClean + '.jpg')
+            : (p.img || 'CLR Logo.jpg');
+
           var div = document.createElement('div');
           div.className = 'tile';
           div.setAttribute('data-sku', p.partNumber);
@@ -311,14 +316,15 @@
           div.setAttribute('data-price', priceStr);
           div.setAttribute('data-instock', String(p.inStock));
           div.setAttribute('data-desc', p.name + ' (Part No: ' + p.partNumber + '). Call 07934 716954 for local advice or order online below.');
-          div.setAttribute('data-img', p.img);
+          div.setAttribute('data-img', imgUrl);
           div.onclick = function() { openModal(this); };
 
           var img = document.createElement('img');
           img.src = 'CLR Logo.jpg';
           img.alt = p.name;
           img.decoding = 'async';
-          imgQueue.push({ el: img, url: p.img });
+          imgQueue.push({ el: img, url: imgUrl });
+
 
           var titleDiv = document.createElement('div');
           titleDiv.className = 'tile-title';
