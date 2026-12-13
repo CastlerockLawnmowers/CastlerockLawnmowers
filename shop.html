@@ -342,6 +342,14 @@
         });
 
         targetGrid.appendChild(frag);
+        if (existingSec) {
+          existingSec.querySelectorAll('.tile').forEach(function(oldTile) {
+            var t = (oldTile.getAttribute('data-title') || '').toLowerCase();
+            if (t.includes('gardencare') || t.includes('mountfield')) {
+              oldTile.style.display = 'none';
+            }
+          });
+        }
 
         (function loadNext(idx) {
           if (idx >= imgQueue.length) return;
