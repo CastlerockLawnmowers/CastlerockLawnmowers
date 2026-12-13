@@ -273,11 +273,14 @@
 
       document.querySelectorAll('.cat-section').forEach(function(s) { s.style.display = 'none'; });
 
-      var existingSec = document.getElementById('sec-' + cat);
-      if (existingSec) {
-        existingSec.style.display = 'block';
-        existingSec.querySelectorAll('.tile[data-sku]').forEach(function(t) { t.remove(); });
-      }
+         var existingSec = document.getElementById('sec-' + cat);
+   if (existingSec) {
+     existingSec.style.display = 'block';
+     existingSec.querySelectorAll('.tile[data-sku]').forEach(function(t) { t.remove(); });
+     var oldH = existingSec.querySelector('.cat-heading');
+     if (oldH) oldH.textContent = 'More ' + (catNames[cat] || 'Products') + ' (Call 07934 716954 for Stock)';
+   }
+
 
       var liveSec = document.getElementById('sec-live');
       var targetGrid = document.getElementById('live-grid');
