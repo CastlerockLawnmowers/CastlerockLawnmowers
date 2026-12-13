@@ -415,22 +415,24 @@
    }
 
 
-      var liveSec = document.getElementById('sec-live');
+            var liveSec = document.getElementById('sec-live');
       var targetGrid = document.getElementById('live-grid');
-            if (liveSec && targetGrid) {
-        liveSec.style.display = catItems.length > 0 ? 'block' : 'none';
-        var h = document.getElementById('live-heading');
-        if (h) h.textContent = (catNames[cat] || 'Products') + ' — Live Stock (Order Online)';
-      }
-
 
       try {
         var res = await fetch('/api/products');
         if (!res.ok || !targetGrid) return;
         var products = await res.json();
         var catItems = products.filter(function(p) { return p.category === cat; });
+
+        if (liveSec) {
+          liveSec.style.display = catItems.length > 0 ? 'block' : 'none';
+          var h = document.getElementById('live-heading');
+          if (h) h.textContent = (catNames[cat] || 'Products') + ' — Live Stock (Order Online)';
+        }
+
         var frag = document.createDocumentFragment();
         var imgQueue = [];
+
      function buildSmartDesc(p) {
        var name = p.name || '';
        var sku = (p.partNumber || '').trim();
