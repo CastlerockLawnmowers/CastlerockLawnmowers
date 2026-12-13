@@ -55,6 +55,7 @@
  @media (max-width: 768px) {
    .cat-pills { display: none !important; }
 }
+ 
     
 </style>
 </head>
@@ -324,8 +325,41 @@
         var catItems = products.filter(function(p) { return p.category === cat; });
         var frag = document.createDocumentFragment();
         var imgQueue = [];
+     function buildSmartDesc(p) {
+       var name = p.name || '';
+       var sku = (p.partNumber || '').trim();
+       var brand = name.split(' ')[0] || '';
+       var power = /battery|40v|48v|56v|60v|80v|cordless|li-ion/i.test(name) ? 'cordless battery-powered'
+         : /electric|230v|240v|\d+w\b/i.test(name) ? 'mains electric'
+         : /petrol|honda|briggs|2-stroke|4-stroke|\d+cc\b/i.test(name) ? 'petrol-powered'
+         : 'heavy-duty';
+       var drive = /self propelled|self-propelled/i.test(name) ? 'self-propelled '
+         : /push|hand propelled/i.test(name) ? 'hand-propelled push '
+         : '';
+       var stockNote = p.inStock
+         ? 'In stock for fast dispatch or collection in Castlerock (BT51).'
+         : 'Available to order — call 07934 716954 for current lead time.';
+       return brand + ' ' + drive + power + ' machine — ' + name + ' (Part No: ' + sku + '). Supplied with full manufacturer warranty and local workshop backup from Castlerock Lawnmowers. ' + stockNote;
+     }
 
-                catItems.forEach(function(p) {
+                        function buildSmartDesc(p) {
+          var name = p.name || '';
+          var sku = (p.partNumber || '').trim();
+          var brand = name.split(' ')[0] || '';
+          var power = /battery|40v|48v|56v|60v|80v|cordless|li-ion/i.test(name) ? 'cordless battery-powered'
+            : /electric|230v|240v|\d+w\b/i.test(name) ? 'mains electric'
+            : /petrol|honda|briggs|2-stroke|4-stroke|\d+cc\b/i.test(name) ? 'petrol-powered'
+            : 'heavy-duty';
+          var drive = /self propelled|self-propelled/i.test(name) ? 'self-propelled '
+            : /push|hand propelled/i.test(name) ? 'hand-propelled push '
+            : '';
+          var stockNote = p.inStock
+            ? 'In stock for fast dispatch or collection in Castlerock (BT51).'
+            : 'Available to order — call 07934 716954 for current lead time.';
+          return brand + ' ' + drive + power + ' machine — ' + name + ' (Part No: ' + sku + '). Supplied with full manufacturer warranty and local workshop backup from Castlerock Lawnmowers. ' + stockNote;
+        }
+
+        catItems.forEach(function(p) {
           var priceStr = '£' + Number(p.retailPriceGbp).toFixed(2);
           var skuClean = (p.partNumber || '').trim();
           var imgUrl = (skuClean === '5E-AC22126' || skuClean === '5E-AC22101')
@@ -338,9 +372,10 @@
           div.setAttribute('data-title', p.name);
           div.setAttribute('data-price', priceStr);
           div.setAttribute('data-instock', String(p.inStock));
-          div.setAttribute('data-desc', p.name + ' (Part No: ' + p.partNumber + '). Call 07934 716954 for local advice or order online below.');
+          div.setAttribute('data-desc', buildSmartDesc(p));
           div.setAttribute('data-img', imgUrl);
           div.onclick = function() { openModal(this); };
+
 
           var img = document.createElement('img');
           img.src = 'CLR Logo.jpg';
