@@ -417,11 +417,12 @@
 
       var liveSec = document.getElementById('sec-live');
       var targetGrid = document.getElementById('live-grid');
-      if (liveSec && targetGrid) {
-        liveSec.style.display = 'block';
+            if (liveSec && targetGrid) {
+        liveSec.style.display = catItems.length > 0 ? 'block' : 'none';
         var h = document.getElementById('live-heading');
-        if (h) h.textContent = existingSec ? ('More ' + (catNames[cat] || 'Products') + ' (Live Stock)') : (catNames[cat] || 'Products');
+        if (h) h.textContent = (catNames[cat] || 'Products') + ' — Live Stock (Order Online)';
       }
+
 
       try {
         var res = await fetch('/api/products');
