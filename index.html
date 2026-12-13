@@ -310,5 +310,23 @@
     <p><strong>Castlerock Lawnmowers</strong> &bull; 45 Seapark, Castlerock, Co. Londonderry, BT51 4TH</p>
     <p style="margin-top: 6px;">Tel: <a href="tel:07934716954">07934 716954</a> &bull; Email: <a href="mailto:info@castlerocklawnmowers.com">info@castlerocklawnmowers.com</a></p>
   </footer>
+    <script>
+    (async function() {
+      try {
+        var res = await fetch('/api/products');
+        if (!res.ok) return;
+        var products = await res.json();
+        document.querySelectorAll('[data-live-cat]').forEach(function(card) {
+          var cat = card.getAttribute('data-live-cat');
+          var match = products.find(function(p) { return p.category === cat && p.img; });
+          if (match) {
+            var img = card.querySelector('img');
+            if (img) img.src = match.img;
+          }
+        });
+      } catch (e) {}
+    })();
+  </script>
+
 </body>
 </html>
