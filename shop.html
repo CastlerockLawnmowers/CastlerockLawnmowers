@@ -418,10 +418,18 @@
             var liveSec = document.getElementById('sec-live');
       var targetGrid = document.getElementById('live-grid');
 
-      try {
-        var res = await fetch('/api/products');
-        if (!res.ok || !targetGrid) return;
-        var products = await res.json();
+            try {
+     var results = await Promise.all([
+       fetch('/api/products'),
+       fetch('/api/descriptions').catch(function() { return null; })
+     ]);
+     var res = results[0];
+     var descRes = results[1];
+     if (!res || !res.ok || !targetGrid) return;
+     var products = await res.json();
+     var customDescs = (descRes && descRes.ok) ? await descRes.json() : {};
+
+
         var catItems = products.filter(function(p) { return p.category === cat; });
 
         if (liveSec) {
@@ -480,7 +488,8 @@
           div.setAttribute('data-title', p.name);
           div.setAttribute('data-price', priceStr);
           div.setAttribute('data-instock', String(p.inStock));
-          div.setAttribute('data-desc', buildSmartDesc(p));
+                 div.setAttribute('data-desc', customDescs[skuClean] || buildSmartDesc(p));
+
           div.setAttribute('data-img', imgUrl);
           div.onclick = function() { openModal(this); };
 
