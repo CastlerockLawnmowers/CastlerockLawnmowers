@@ -1,6 +1,6 @@
 export async function onRequestGet(context) {
   const { env } = context;
-  const kv = env.PRODUCTS_KV;
+  const kv = env.INVENTORY_KV;
 
   if (!kv) {
     return new Response(JSON.stringify({}), {
