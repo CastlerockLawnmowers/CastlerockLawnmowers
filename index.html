@@ -185,17 +185,24 @@
       .nav-pill { padding: 7px 20px; font-size: 0.88rem; }
     }
   </style>
-  <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#1b5e20">
-
+    <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#c62828">
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <div class="header-logo">
+      <div class="header-logo" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
         <a href="index.html">
           <img src="CLR Logo.jpg" alt="Castlerock Lawnmowers Logo">
         </a>
+        <div>
+          <button id="installAppBtn" style="display:none; background:#c62828; color:#fff; border:none; padding:10px 14px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:14px;">
+            📲 Install Stock App
+          </button>
+          <p id="iosInstallTip" style="display:none; font-size:12px; color:#333; margin:6px 0 0 0; max-width:220px;">
+            To install on iPhone: tap <strong>Share</strong> (square with arrow) below and select <strong>"Add to Home Screen"</strong>.
+          </p>
+        </div>
       </div>
       <div class="header-center">
         <h1>Castlerock Lawnmowers</h1>
@@ -207,6 +214,7 @@
         <div class="payment-line">Sales &bull; Servicing &bull; Repairs</div>
       </div>
     </div>
+
     <nav class="nav-bar">
       <div class="nav-inner">
         <a href="index.html" class="nav-pill active">PRODUCTS</a>
@@ -330,6 +338,45 @@
       } catch (e) {}
     })();
   </script>
+<script>
+  // Register Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js');
+  }
+
+  // Handle Android / Chrome Install Prompt
+  let deferredPrompt;
+  const installBtn = document.getElementById('installAppBtn');
+  const iosTip = document.getElementById('iosInstallTip');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.style.display = 'inline-block';
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        installBtn.style.display = 'none';
+      }
+      deferredPrompt = null;
+    }
+  });
+
+  // Detect iPhone/iPad Safari and show install button + tip
+  const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+  const isInStandaloneMode = ('standalone' in window.navigator) && (window.navigator.standalone);
+  if (isIos && !isInStandaloneMode) {
+    installBtn.style.display = 'inline-block';
+    installBtn.addEventListener('click', () => {
+      iosTip.style.display = 'block';
+    });
+  }
+</script>
+</body>
 
 </body>
 </html>
